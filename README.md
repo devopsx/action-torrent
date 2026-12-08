@@ -51,7 +51,7 @@ jobs:
         # Create torrents first
       - name: Create torrents
         if: startsWith(github.ref, 'refs/tags/')
-        uses: devopsx/action-torrent@v1
+        uses: devopsx/action-torrent@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           files: |
@@ -126,7 +126,7 @@ jobs:
         # Download release assets, create and upload a torrent file for each one
       - name: Release torrents
         if: startsWith(github.ref, 'refs/tags/')
-        uses: devopsx/action-torrent@v1
+        uses: devopsx/action-torrent@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           local: false
@@ -134,7 +134,7 @@ jobs:
 
 ## Versions
 
-`@v1` follows the latest `v1.x.y` release. For a reference that never changes, use a release tag (`@v1.2.3`) or its commit SHA.
+`@v2` follows the latest `v2.x.y` release. For a reference that never changes, use a release tag (`@v2.0.0`) or its commit SHA.
 
 ## Development
 
