@@ -1,0 +1,46 @@
+{
+    // Type-aware tier. Requires TypeScript 7.0+ and `oxlint-tsgolint` installed; run with `oxlint --type-aware`.
+    // Rules needing no type information live in `.oxlintrc.base.json`.
+    "extends": ["./.oxlintrc.base.json"],
+    // dist/index.js is the esbuild bundle of src plus third-party dependencies; src is linted at its source.
+    "ignorePatterns": ["dist/"],
+    "options": {
+        "typeAware": true
+    },
+    "rules": {
+        // Floating promises: the linter is the only checker that sees these.
+        "typescript/no-floating-promises": "error",
+        "typescript/no-misused-promises": "error",
+        "typescript/require-await": "error",
+        "typescript/return-await": "error",
+        "typescript/promise-function-async": "error",
+
+        // Replaces the hand-written `const _exhaustive: never` idiom at every switch.
+        "typescript/switch-exhaustiveness-check": "error",
+
+        // Casts that the checker can prove unnecessary or unsound.
+        "typescript/no-unnecessary-type-assertion": "error",
+        "typescript/no-unsafe-type-assertion": "error",
+        "typescript/non-nullable-type-assertion-style": "error",
+
+        // `any` spreads silently through inference; these catch it at the use sites a grep misses.
+        "typescript/no-unsafe-assignment": "error",
+        "typescript/no-unsafe-call": "error",
+        "typescript/no-unsafe-member-access": "error",
+        "typescript/no-unsafe-return": "error",
+        "typescript/no-unsafe-argument": "error",
+
+        // Error handling: unknown in catch, and only Errors thrown.
+        "typescript/use-unknown-in-catch-callback-variable": "error",
+        "typescript/only-throw-error": "error",
+
+        // `||` swallows 0, "" and false.
+        "typescript/prefer-nullish-coalescing": "error",
+
+        "typescript/no-deprecated": "error",
+
+        // On through the category cascade, but it flags an exhaustive `switch` whose every case returns - the shape
+        // `switch-exhaustiveness-check` above exists to allow.
+        "typescript/consistent-return": "off"
+    }
+}

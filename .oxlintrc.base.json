@@ -1,0 +1,36 @@
+{
+    // Lint rules that need no type information, extended by `.oxlintrc.json`.
+    // Type-aware rules live in `.oxlintrc.json`, kept separate because a type-aware rule named
+    // in a config with `typeAware` off parses cleanly and then reports nothing.
+    "plugins": ["typescript", "unicorn", "oxc", "import", "promise"],
+    // oxlint has no ReDoS rule; this ESLint plugin runs under jsPlugins. Needs `eslint-plugin-regexp` as a dev
+    // dependency.
+    "jsPlugins": ["eslint-plugin-regexp"],
+    "categories": {
+        "correctness": "error",
+        "suspicious": "error",
+        "perf": "error"
+    },
+    "rules": {
+        // Escape hatches. These make an unjustified one loud; a hatch that stays carries a comment saying why it is safe.
+        "typescript/no-explicit-any": "error",
+        "typescript/no-non-null-assertion": "error",
+        "typescript/ban-ts-comment": "error",
+
+        // ES modules are the namespace, and a value namespace is not erasable.
+        "typescript/no-namespace": "error",
+
+        // An empty `catch {}` is a swallowed error. A comment in the block satisfies this rule, so a deliberate
+        // ignore states why.
+        "eslint/no-empty": "error",
+
+        // Pairs with tsconfig `verbatimModuleSyntax`: type-only imports stay written as such.
+        "typescript/consistent-type-imports": "error",
+        "typescript/prefer-as-const": "error",
+
+        // A super-linear regex hangs on one crafted input.
+        // Turn both off in an `overrides` entry for code that only ever reads the project's own files (tests, scripts).
+        "regexp/no-super-linear-backtracking": "error",
+        "regexp/no-super-linear-move": "error"
+    }
+}

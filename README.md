@@ -39,7 +39,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
         # Create torrents first
       - name: Create torrents
@@ -54,7 +54,7 @@ jobs:
         # And then upload torrents together with corresponding assets
       - name: Release
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           name: ${{ github.ref_name }}
@@ -90,12 +90,12 @@ jobs:
       contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
         # Create a release first
       - name: Release
         if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           name: ${{ github.ref_name }}
@@ -111,6 +111,14 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           local: false
+```
+
+## Development
+
+The toolchain is pinned in `mise.toml`. `dist/index.js` is committed: rebuild it with every source change.
+
+```sh
+mise install && pnpm install && pnpm run check
 ```
 
 ## P.S.

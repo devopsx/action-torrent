@@ -1,0 +1,14 @@
+# eslint-plugin-regexp (loaded by oxlint as a jsPlugin) and its utils declare eslint as a peer for types only.
+packageExtensions:
+  eslint-plugin-regexp:
+    peerDependenciesMeta:
+      eslint:
+        optional: true
+  "@eslint-community/eslint-utils":
+    peerDependenciesMeta:
+      eslint:
+        optional: true
+
+# esbuild installs its native binary in a postinstall script.
+allowBuilds:
+  esbuild: true

@@ -5,8 +5,8 @@ inputs:
     description: "GitHub token for API access"
     required: true
   files:
-    description: "List of files to create torrents for. One per line. Globs allowed."
-    required: true
+    description: "List of files to create torrents for. One per line. Globs allowed. Required when local is true."
+    required: false
   onefile:
     description: "Create a single torrent containing all files. If false, every locally matched file gets a corresponding .torrent."
     required: false
@@ -16,7 +16,7 @@ inputs:
     required: false
     default: "true"
 runs:
-  using: "node20"
+  using: "node24"
   main: "dist/index.js"
 branding:
   color: "green"

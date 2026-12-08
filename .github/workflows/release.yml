@@ -8,14 +8,19 @@ on:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
+      # The tagged commit's own action, so every release exercises the code it ships.
+      # `$/` self-repository syntax is not yet accepted by actionlint 1.7.12.
       - name: Create torrents
-        uses: devopsx/action-torrent-release@v1
+        uses: ./ # zizmor: ignore[self-repository]
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           files: |
@@ -23,12 +28,8 @@ jobs:
             src/*
 
       - name: Release
-        uses: softprops/action-gh-release@v2
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          name: ${{ github.ref_name }}
-          fail_on_unmatched_files: true
-          files: |
-            dist/index.js
-            src/*
-            torrents/*
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$TAG" --title "$TAG" --verify-tag dist/index.js src/* torrents/*

@@ -1,0 +1,6 @@
+{
+    "tabWidth": 4,
+    "printWidth": 120,
+    "ignorePatterns": ["dist/", "pnpm-lock.yaml"],
+    "overrides": [{ "files": ["*.md", "*.yml", "*.yaml"], "options": { "tabWidth": 2 } }]
+}

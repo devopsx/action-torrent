@@ -1,0 +1,35 @@
+{
+    // Compiler settings independent of the runtime; `tsconfig.json` extends it and adds the runtime ones.
+    // Requires TypeScript 5.8 or later (`erasableSyntaxOnly`); an older compiler reports it as an unknown option.
+    "compilerOptions": {
+        // The floor. `strict` is the default only from TS 6.0 on, so it stays explicit for 5.x consumers.
+        "strict": true,
+
+        // Not part of `strict` at any version: indexing a record or array yields `T | undefined`.
+        "noUncheckedIndexedAccess": true,
+
+        // Bans the constructs needing a runtime transform rather than type erasure - `enum`, value `namespace`,
+        // `import =`, and constructor parameter properties (`constructor(readonly x: T) {}`, which must be written
+        // as a field plus an assignment). Makes the enum ban a checked property and
+        // keeps the package runnable under Node's type stripping. Parameter properties are the one common idiom it
+        // costs; a package that keeps them overrides this with a comment saying why.
+        "erasableSyntaxOnly": true,
+
+        // Type-only imports must be written `import type`, and no import is silently elided out from under a
+        // side effect. Pairs with the lint config's `typescript/consistent-type-imports`.
+        "verbatimModuleSyntax": true,
+
+        // Opt in to ambient `@types` packages per project instead of sweeping `node_modules/@types` into every
+        // program. This is the TS 6.0 default; setting it explicitly makes 5.x behave the same way.
+        "types": []
+    }
+
+    // Deliberately not set here:
+    //
+    //   `target`, `module`, `moduleResolution`, `lib`  - runtime-dependent; compose with a `@tsconfig/*` base.
+    //   `rootDir`                                      - `extends` cannot unset a key, and the right value under
+    //                                                    bundler-delegated emit is "absent".
+    //   `isolatedDeclarations`                         - per-package; only where the package emits `.d.ts`.
+    //   `paths`                                        - resolves relative to the config that declares it.
+    //   `noUnusedLocals`, `noUnusedParameters`         - the linter owns unused bindings; one tool per surface.
+}
