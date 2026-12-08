@@ -3,11 +3,12 @@
     "compilerOptions": {
         "target": "ES2024",
         "lib": ["ES2024"],
-        "module": "preserve",
-        "moduleResolution": "bundler",
+        // Tests run the sources directly under Node's type stripping, so resolution follows Node's rules.
+        "module": "nodenext",
         "noEmit": true,
+        "allowImportingTsExtensions": true,
         "skipLibCheck": true,
         "types": ["node"]
     },
-    "include": ["src"]
+    "include": ["src", "test"]
 }

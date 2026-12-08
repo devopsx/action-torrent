@@ -116,6 +116,7 @@ jobs:
 ## Development
 
 The toolchain is pinned in `mise.toml`. `dist/index.js` is committed: rebuild it with every source change.
+`pnpm run check` runs the linters, the unit tests and an end-to-end run of the built bundle.
 
 ```sh
 mise install && pnpm install && pnpm run check

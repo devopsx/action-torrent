@@ -23,12 +23,18 @@ importers:
         specifier: 14.0.7
         version: 14.0.7
     devDependencies:
+      '@types/bencode':
+        specifier: 4.0.0
+        version: 4.0.0
       '@types/create-torrent':
         specifier: 6.1.1
         version: 6.1.1
       '@types/node':
         specifier: 24.19.4
         version: 24.19.4
+      bencode:
+        specifier: 4.0.1
+        version: 4.0.1
       esbuild:
         specifier: 0.28.2
         version: 0.28.2
@@ -561,6 +567,9 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
+
+  '@types/bencode@4.0.0':
+    resolution: {integrity: sha512-aR7+TiqkXI05IFEGAsn5Y6i0BYgBTX+H4/TPbREdkdRegepFW/EdNynP0VTuvt2pcku+2vfmVgfz5S4YJCaVSA==}
 
   '@types/create-torrent@6.1.1':
     resolution: {integrity: sha512-KCHRpqwMp+BsTebyR/5OCG4RmZ5s9w7iSpaarfKof3HEdd4eZxAt73dj20uZ2zgduoBQmYrzn+LLR34DgFxOfw==}
@@ -1177,6 +1186,8 @@ snapshots:
 
   '@oxlint/binding-win32-x64-msvc@1.94.0':
     optional: true
+
+  '@types/bencode@4.0.0': {}
 
   '@types/create-torrent@6.1.1':
     dependencies:

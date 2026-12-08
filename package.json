@@ -4,15 +4,17 @@
     "private": true,
     "description": "Generate and publish torrent files for GitHub release assets.",
     "license": "GPL-3.0-only",
+    "type": "module",
     "scripts": {
-        "build": "esbuild src/index.ts --bundle --platform=node --target=node24 --format=cjs --outfile=dist/index.js",
+        "build": "esbuild src/index.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/index.js \"--banner:js=import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\"",
         "watch": "pnpm run build --watch",
+        "test": "node --test 'test/*.test.ts'",
         "typecheck": "tsc --noEmit",
         "lint": "oxlint --type-aware --deny-warnings",
         "format": "oxfmt",
         "format:check": "oxfmt --check",
         "lint:workflows": "actionlint && zizmor .github/workflows",
-        "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run lint:workflows && pnpm run build && git diff --exit-code -- dist"
+        "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run lint:workflows && pnpm run build && pnpm run test && git diff --exit-code -- dist"
     },
     "dependencies": {
         "@actions/core": "3.0.1",
@@ -21,8 +23,10 @@
         "glob": "14.0.7"
     },
     "devDependencies": {
+        "@types/bencode": "4.0.0",
         "@types/create-torrent": "6.1.1",
         "@types/node": "24.19.4",
+        "bencode": "4.0.1",
         "esbuild": "0.28.2",
         "eslint-plugin-regexp": "3.3.3",
         "oxfmt": "0.79.0",

@@ -1,50 +1,15 @@
 import * as core from "@actions/core";
 import * as github from "@actions/github";
-import createTorrent, { type CreateTorrentOptions } from "create-torrent";
-import { globSync } from "glob";
 import { createWriteStream } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import { buildTorrent, matchFiles, partitionAssets, releaseDownloadUrl, tagFromRef } from "./torrent.ts";
 
 type Octokit = ReturnType<typeof github.getOctokit>;
 
 const OUTPUT_DIR = "torrents";
-const TAG_REF_PREFIX = "refs/tags/";
-
-// source: https://raw.githubusercontent.com/ngosang/trackerslist/master/trackers_best.txt
-// see https://github.com/ngosang/trackerslist
-const TRACKERS = [
-    "udp://tracker.opentrackr.org:1337/announce",
-    "udp://open.tracker.cl:1337/announce",
-    "udp://open.demonii.com:1337/announce",
-    "udp://open.stealth.si:80/announce",
-    "udp://tracker.torrent.eu.org:451/announce",
-    "udp://tracker-udp.gbitt.info:80/announce",
-    "udp://explodie.org:6969/announce",
-    "udp://exodus.desync.com:6969/announce",
-    "https://tracker.tamersunion.org:443/announce",
-    "http://tracker1.bt.moack.co.kr:80/announce",
-    "udp://tracker.tiny-vps.com:6969/announce",
-    "udp://tracker.bittor.pw:1337/announce",
-    "udp://opentracker.io:6969/announce",
-    "udp://new-line.net:6969/announce",
-    "udp://bt2.archive.org:6969/announce",
-    "udp://bt1.archive.org:6969/announce",
-    "http://tracker2.dler.org:80/announce",
-    "udp://wepzone.net:6969/announce",
-    "udp://ttk2.nbaonlineservice.com:6969/announce",
-    "udp://tracker1.myporn.club:9337/announce",
-];
-
-function currentTag(): string {
-    const { ref } = github.context;
-    if (!ref.startsWith(TAG_REF_PREFIX)) {
-        throw new Error(`Expected a tag ref, got "${ref}". Run this action on a tag push.`);
-    }
-    return ref.slice(TAG_REF_PREFIX.length);
-}
 
 async function downloadAsset(octokit: Octokit, assetId: number, outputPath: string): Promise<void> {
     const { owner, repo } = github.context.repo;
@@ -84,44 +49,24 @@ async function uploadAsset(octokit: Octokit, releaseId: number, filePath: string
 }
 
 async function writeTorrent(filePaths: string[], outputFileName: string, webSeeds: string[]): Promise<string> {
-    const options: CreateTorrentOptions = {
-        urlList: webSeeds,
-        announceList: [TRACKERS],
-    };
-    const torrent = await new Promise<Uint8Array>((resolve, reject) => {
-        createTorrent(filePaths, options, (err, result) => (err ? reject(err) : resolve(result)));
-    });
     const torrentPath = join(OUTPUT_DIR, outputFileName);
-    await writeFile(torrentPath, torrent);
+    await writeFile(torrentPath, await buildTorrent(filePaths, webSeeds));
     core.info(`Torrent created: ${torrentPath}`);
     return torrentPath;
 }
 
-function matchFiles(patterns: string[]): string[] {
-    const files = new Set<string>();
-    for (const pattern of patterns) {
-        const matched = globSync(pattern, { nodir: true });
-        if (matched.length === 0) {
-            throw new Error(`No files matched the pattern: ${pattern}`);
-        }
-        for (const file of matched) files.add(file);
-    }
-    return [...files];
-}
-
 async function processLocalFiles(): Promise<void> {
     const { owner, repo } = github.context.repo;
-    const tag = currentTag();
+    const release = { serverUrl: github.context.serverUrl, owner, repo, tag: tagFromRef(github.context.ref) };
     const patterns = core.getMultilineInput("files");
     if (patterns.length === 0) {
         throw new Error("Input 'files' is required when 'local' is true.");
     }
     const files = matchFiles(patterns);
-    const webSeed = (file: string): string =>
-        `${github.context.serverUrl}/${owner}/${repo}/releases/download/${tag}/${basename(file)}`;
+    const webSeed = (file: string): string => releaseDownloadUrl(release, file);
 
     if (core.getBooleanInput("onefile")) {
-        await writeTorrent(files, `${repo}-${tag}.torrent`, files.map(webSeed));
+        await writeTorrent(files, `${repo}-${release.tag}.torrent`, files.map(webSeed));
         return;
     }
     for (const file of files) {
@@ -133,15 +78,10 @@ async function processLocalFiles(): Promise<void> {
 
 async function processReleaseAssets(octokit: Octokit): Promise<void> {
     const { owner, repo } = github.context.repo;
-    const tag = currentTag();
+    const tag = tagFromRef(github.context.ref);
     const release = await octokit.rest.repos.getReleaseByTag({ owner, repo, tag });
-    const assetNames = new Set(release.data.assets.map((asset) => asset.name));
-    // A torrent asset is output, not input; an existing torrent means a rerun already handled this asset.
-    const pending = release.data.assets.filter((asset) => {
-        const skip = asset.name.endsWith(".torrent") || assetNames.has(`${asset.name}.torrent`);
-        if (skip) core.info(`Skipping ${asset.name}: torrent asset or already has one.`);
-        return !skip;
-    });
+    const { pending, skipped } = partitionAssets(release.data.assets);
+    for (const asset of skipped) core.info(`Skipping ${asset.name}: torrent asset or already has one.`);
 
     for (const asset of pending) {
         // One asset at a time: each is downloaded in full to the runner's disk before hashing.
