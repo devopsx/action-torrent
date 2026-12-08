@@ -3,7 +3,8 @@ name: Release
 on:
   push:
     tags:
-      - "v*"
+      # Versions only (v1.2.3); the floating major tag (v1) is moved by this workflow, not released.
+      - "v*.*"
 
 jobs:
   release:
@@ -33,3 +34,16 @@ jobs:
           TAG: ${{ github.ref_name }}
           GH_REPO: ${{ github.repository }}
         run: gh release create "$TAG" --title "$TAG" --verify-tag dist/index.js src/* torrents/*
+
+      # GITHUB_TOKEN cannot hold the workflows permission, and GitHub refuses it a tag move past workflow file
+      # changes; MAJOR_TAG_TOKEN (contents and workflows write) avoids that. A refusal warns, the release stands.
+      - name: Move major version tag
+        if: ${{ !contains(github.ref_name, '-') }}
+        env:
+          GH_TOKEN: ${{ secrets.MAJOR_TAG_TOKEN || secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          major="${TAG%%.*}"
+          gh api -X PATCH "repos/$GH_REPO/git/refs/tags/$major" -f sha="$GITHUB_SHA" -F force=true > /dev/null \
+            || echo "::warning::Could not move $major to $TAG. Run: git tag -f $major $TAG && git push -f origin $major"

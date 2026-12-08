@@ -11,12 +11,19 @@ There are two modes, [local](#local) and [remote](#remote).
 
 Parameters
 
-| name      | default              | description                                                        |
-| --------- | -------------------- | ------------------------------------------------------------------ |
-| `token`   | required             | Set to `${{ secrets.GITHUB_TOKEN }}`                               |
-| `local`   | `true`               | Search files locally or download existing release assets.          |
-| `files`   | required, if `local` | List of files to create torrents for. One per line, globs allowed. |
-| `onefile` | `false`              | Create a single torrent containing all listed `files`.             |
+| name       | default              | description                                                        |
+| ---------- | -------------------- | ------------------------------------------------------------------ |
+| `token`    | required             | Set to `${{ secrets.GITHUB_TOKEN }}`                               |
+| `local`    | `true`               | Search files locally or download existing release assets.          |
+| `files`    | required, if `local` | List of files to create torrents for. One per line, globs allowed. |
+| `onefile`  | `false`              | Create a single torrent containing all listed `files`.             |
+| `trackers` | built-in list        | Tracker announce URLs, one per line.                               |
+
+Outputs
+
+| name       | description                                       |
+| ---------- | ------------------------------------------------- |
+| `torrents` | Paths of the torrent files written, one per line. |
 
 ### Local
 
@@ -67,11 +74,23 @@ jobs:
 
 Make sure to include all the same files into the actual release, this is required for the initial web seeding.
 
+- Release assets are a flat list, so two matched files with the same name are an error.
+- GitHub renames assets with special characters (spaces included) on upload, which breaks their web seeds: the action warns about such names.
+- With `onefile`, a torrent of several files gets no web seeds: web seeding a multi-file torrent needs a `<name>/<path>` directory layout ([BEP 19](https://www.bittorrent.org/beps/bep_0019.html)) that release assets lack.
+
 ### Remote
 
 The release is generated first, then every asset is downloaded, a corresponding torrent file is created and uploaded. Parameters `files` and `onefile` are ignored.
 
-This is a bit slower, as there's an extra download cycle, but may be preferable in some use cases.
+This is a bit slower, as every asset is downloaded again (streamed into the hasher, never written to disk), but may be preferable in some use cases. Assets that already have a `.torrent` are skipped, so a rerun only fills the gaps.
+
+On a `release` event, the action uses the release named by the event:
+
+```yaml
+on:
+  release:
+    types: [published]
+```
 
 Example
 
@@ -113,10 +132,16 @@ jobs:
           local: false
 ```
 
+## Versions
+
+`@v1` follows the latest `v1.x.y` release. For a reference that never changes, use a release tag (`@v1.2.3`) or its commit SHA.
+
 ## Development
 
 The toolchain is pinned in `mise.toml`. `dist/index.js` is committed: rebuild it with every source change.
 `pnpm run check` runs the linters, the unit tests and an end-to-end run of the built bundle.
+
+A `vX.Y.Z` tag push releases and moves `vX` to it. GitHub refuses `GITHUB_TOKEN` a tag move past workflow file changes; a `MAJOR_TAG_TOKEN` secret (contents and workflows write) avoids that, else the run warns with the command.
 
 ```sh
 mise install && pnpm install && pnpm run check

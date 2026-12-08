@@ -13,7 +13,7 @@
         "lint": "oxlint --type-aware --deny-warnings",
         "format": "oxfmt",
         "format:check": "oxfmt --check",
-        "lint:workflows": "actionlint && zizmor .github/workflows",
+        "lint:workflows": "actionlint && zizmor .github",
         "check": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run lint:workflows && pnpm run build && pnpm run test && git diff --exit-code -- dist"
     },
     "dependencies": {

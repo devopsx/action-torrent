@@ -4087,11 +4087,11 @@ var require_util2 = __commonJS({
     var { isUint8Array } = __require("node:util/types");
     var { webidl } = require_webidl();
     var supportedHashes = [];
-    var crypto;
+    var crypto2;
     try {
-      crypto = __require("node:crypto");
+      crypto2 = __require("node:crypto");
       const possibleRelevantHashes = ["sha256", "sha384", "sha512"];
-      supportedHashes = crypto.getHashes().filter((hash2) => possibleRelevantHashes.includes(hash2));
+      supportedHashes = crypto2.getHashes().filter((hash2) => possibleRelevantHashes.includes(hash2));
     } catch {
     }
     function responseURL(response) {
@@ -4364,7 +4364,7 @@ var require_util2 = __commonJS({
       }
     }
     function bytesMatch(bytes, metadataList) {
-      if (crypto === void 0) {
+      if (crypto2 === void 0) {
         return true;
       }
       const parsedMetadata = parseMetadata(metadataList);
@@ -4379,7 +4379,7 @@ var require_util2 = __commonJS({
       for (const item of metadata) {
         const algorithm = item.algo;
         const expectedValue = item.hash;
-        let actualValue = crypto.createHash(algorithm).update(bytes).digest("base64");
+        let actualValue = crypto2.createHash(algorithm).update(bytes).digest("base64");
         if (actualValue[actualValue.length - 1] === "=") {
           if (actualValue[actualValue.length - 2] === "=") {
             actualValue = actualValue.slice(0, -2);
@@ -5443,8 +5443,8 @@ var require_body = __commonJS({
     var { multipartFormDataParser } = require_formdata_parser();
     var random;
     try {
-      const crypto = __require("node:crypto");
-      random = (max) => crypto.randomInt(0, max);
+      const crypto2 = __require("node:crypto");
+      random = (max) => crypto2.randomInt(0, max);
     } catch {
       random = (max) => Math.floor(Math.random(max));
     }
@@ -6867,7 +6867,7 @@ var require_client_h2 = __commonJS({
     "use strict";
     var assert = __require("node:assert");
     var { errorMonitor } = __require("node:events");
-    var { pipeline: pipeline2 } = __require("node:stream");
+    var { pipeline } = __require("node:stream");
     var util = require_util();
     var {
       RequestContentLengthMismatchError,
@@ -7346,7 +7346,7 @@ var require_client_h2 = __commonJS({
     }
     function writeStream(abort, socket, expectsPayload, h2stream, body, client, request2, contentLength) {
       assert(contentLength !== 0 || client[kRunning] === 0, "stream body cannot be pipelined");
-      const pipe = pipeline2(
+      const pipe = pipeline(
         body,
         h2stream,
         (err) => {
@@ -10391,7 +10391,7 @@ var require_api_pipeline = __commonJS({
         util.destroy(ret, err);
       }
     };
-    function pipeline2(opts, handler2) {
+    function pipeline(opts, handler2) {
       try {
         const pipelineHandler = new PipelineHandler(opts, handler2);
         this.dispatch({ ...opts, body: pipelineHandler.req }, pipelineHandler);
@@ -10400,7 +10400,7 @@ var require_api_pipeline = __commonJS({
         return new PassThrough().destroy(err);
       }
     }
-    module.exports = pipeline2;
+    module.exports = pipeline;
   }
 });
 
@@ -13565,7 +13565,7 @@ var require_fetch = __commonJS({
       subresourceSet
     } = require_constants3();
     var EE = __require("node:events");
-    var { Readable: Readable2, pipeline: pipeline2, finished } = __require("node:stream");
+    var { Readable: Readable2, pipeline, finished } = __require("node:stream");
     var { addAbortListener, isErrored, isReadable: isReadable2, bufferToLowerCasedHeaderName } = require_util();
     var { dataURLProcessor, serializeAMimeType, minimizeSupportedMimeType } = require_data_url();
     var { getGlobalDispatcher } = require_global2();
@@ -14510,7 +14510,7 @@ var require_fetch = __commonJS({
                 status,
                 statusText,
                 headersList,
-                body: decoders.length ? pipeline2(this.body, ...decoders, (err) => {
+                body: decoders.length ? pipeline(this.body, ...decoders, (err) => {
                   if (err) {
                     this.onError(err);
                   }
@@ -17083,13 +17083,13 @@ var require_frame = __commonJS({
     "use strict";
     var { maxUnsigned16Bit } = require_constants5();
     var BUFFER_SIZE = 16386;
-    var crypto;
+    var crypto2;
     var buffer = null;
     var bufIdx = BUFFER_SIZE;
     try {
-      crypto = __require("node:crypto");
+      crypto2 = __require("node:crypto");
     } catch {
-      crypto = {
+      crypto2 = {
         // not full compatibility, but minimum.
         randomFillSync: function randomFillSync(buffer2, _offset, _size) {
           for (let i = 0; i < buffer2.length; ++i) {
@@ -17102,7 +17102,7 @@ var require_frame = __commonJS({
     function generateMask() {
       if (bufIdx === BUFFER_SIZE) {
         bufIdx = 0;
-        crypto.randomFillSync(buffer ??= Buffer.allocUnsafe(BUFFER_SIZE), 0, BUFFER_SIZE);
+        crypto2.randomFillSync(buffer ??= Buffer.allocUnsafe(BUFFER_SIZE), 0, BUFFER_SIZE);
       }
       return [buffer[bufIdx++], buffer[bufIdx++], buffer[bufIdx++], buffer[bufIdx++]];
     }
@@ -17174,9 +17174,9 @@ var require_connection = __commonJS({
     var { Headers: Headers2, getHeadersList } = require_headers();
     var { getDecodeSplit } = require_util2();
     var { WebsocketFrameSend } = require_frame();
-    var crypto;
+    var crypto2;
     try {
-      crypto = __require("node:crypto");
+      crypto2 = __require("node:crypto");
     } catch {
     }
     function establishWebSocketConnection(url, protocols, client, ws2, onEstablish, options) {
@@ -17196,7 +17196,7 @@ var require_connection = __commonJS({
         const headersList = getHeadersList(new Headers2(options.headers));
         request2.headersList = headersList;
       }
-      const keyValue = crypto.randomBytes(16).toString("base64");
+      const keyValue = crypto2.randomBytes(16).toString("base64");
       request2.headersList.append("sec-websocket-key", keyValue);
       request2.headersList.append("sec-websocket-version", "13");
       for (const protocol of protocols) {
@@ -17226,7 +17226,7 @@ var require_connection = __commonJS({
             return;
           }
           const secWSAccept = response.headersList.get("Sec-WebSocket-Accept");
-          const digest = crypto.createHash("sha1").update(keyValue + uid).digest("base64");
+          const digest = crypto2.createHash("sha1").update(keyValue + uid).digest("base64");
           if (secWSAccept !== digest) {
             failWebsocketConnection(ws2, "Incorrect hash received in Sec-WebSocket-Accept header.");
             return;
@@ -18711,7 +18711,7 @@ ${value}`;
 var require_eventsource = __commonJS({
   "node_modules/.pnpm/undici@6.29.1/node_modules/undici/lib/web/eventsource/eventsource.js"(exports, module) {
     "use strict";
-    var { pipeline: pipeline2 } = __require("node:stream");
+    var { pipeline } = __require("node:stream");
     var { fetching } = require_fetch();
     var { makeRequest } = require_request2();
     var { webidl } = require_webidl();
@@ -18871,7 +18871,7 @@ var require_eventsource = __commonJS({
               ));
             }
           });
-          pipeline2(
+          pipeline(
             response.body.stream,
             eventSourceStream,
             (error2) => {
@@ -19978,17 +19978,17 @@ var require_piece_length = __commonJS({
 var require_is_file = __commonJS({
   "node_modules/.pnpm/is-file@1.0.0/node_modules/is-file/index.js"(exports, module) {
     "use strict";
-    var fs4 = __require("fs");
+    var fs5 = __require("fs");
     module.exports = function isFile2(path, cb) {
       if (!cb) return isFileSync(path);
-      fs4.stat(path, function(err, stats) {
+      fs5.stat(path, function(err, stats) {
         if (err) return cb(err);
         return cb(null, stats.isFile());
       });
     };
     module.exports.sync = isFileSync;
     function isFileSync(path) {
-      return fs4.existsSync(path) && fs4.statSync(path).isFile();
+      return fs5.existsSync(path) && fs5.statSync(path).isFile();
     }
   }
 });
@@ -20210,8 +20210,36 @@ function escapeProperty(s) {
   return toCommandValue(s).replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A").replace(/:/g, "%3A").replace(/,/g, "%2C");
 }
 
+// node_modules/.pnpm/@actions+core@3.0.1/node_modules/@actions/core/lib/file-command.js
+import * as crypto from "crypto";
+import * as fs from "fs";
+import * as os2 from "os";
+function issueFileCommand(command, message) {
+  const filePath = process.env[`GITHUB_${command}`];
+  if (!filePath) {
+    throw new Error(`Unable to find environment variable for file command ${command}`);
+  }
+  if (!fs.existsSync(filePath)) {
+    throw new Error(`Missing file at path: ${filePath}`);
+  }
+  fs.appendFileSync(filePath, `${toCommandValue(message)}${os2.EOL}`, {
+    encoding: "utf8"
+  });
+}
+function prepareKeyValueMessage(key, value) {
+  const delimiter = `ghadelimiter_${crypto.randomUUID()}`;
+  const convertedValue = toCommandValue(value);
+  if (key.includes(delimiter)) {
+    throw new Error(`Unexpected input: name should not contain the delimiter "${delimiter}"`);
+  }
+  if (convertedValue.includes(delimiter)) {
+    throw new Error(`Unexpected input: value should not contain the delimiter "${delimiter}"`);
+  }
+  return `${key}<<${delimiter}${os2.EOL}${convertedValue}${os2.EOL}${delimiter}`;
+}
+
 // node_modules/.pnpm/@actions+core@3.0.1/node_modules/@actions/core/lib/core.js
-import * as os3 from "os";
+import * as os4 from "os";
 
 // node_modules/.pnpm/@actions+http-client@4.0.1/node_modules/@actions/http-client/lib/index.js
 var tunnel = __toESM(require_tunnel2(), 1);
@@ -20269,7 +20297,7 @@ var HttpResponseRetryCodes = [
 ];
 
 // node_modules/.pnpm/@actions+core@3.0.1/node_modules/@actions/core/lib/summary.js
-import { EOL as EOL2 } from "os";
+import { EOL as EOL3 } from "os";
 import { constants, promises } from "fs";
 var __awaiter = function(thisArg, _arguments, P2, generator) {
   function adopt(value) {
@@ -20413,7 +20441,7 @@ var Summary = class {
    * @returns {Summary} summary instance
    */
   addEOL() {
-    return this.addRaw(EOL2);
+    return this.addRaw(EOL3);
   }
   /**
    * Adds an HTML codeblock to the summary buffer
@@ -20553,20 +20581,20 @@ var Summary = class {
 var _summary = new Summary();
 
 // node_modules/.pnpm/@actions+core@3.0.1/node_modules/@actions/core/lib/platform.js
-import os2 from "os";
+import os3 from "os";
 
 // node_modules/.pnpm/@actions+io@3.0.2/node_modules/@actions/io/lib/io-util.js
-import * as fs from "fs";
-var { chmod, copyFile, lstat, mkdir, open, readdir, rename, rm, rmdir, stat, symlink, unlink } = fs.promises;
+import * as fs2 from "fs";
+var { chmod, copyFile, lstat, mkdir, open, readdir, rename, rm, rmdir, stat, symlink, unlink } = fs2.promises;
 var IS_WINDOWS = process.platform === "win32";
-var READONLY = fs.constants.O_RDONLY;
+var READONLY = fs2.constants.O_RDONLY;
 
 // node_modules/.pnpm/@actions+exec@3.0.0/node_modules/@actions/exec/lib/toolrunner.js
 var IS_WINDOWS2 = process.platform === "win32";
 
 // node_modules/.pnpm/@actions+core@3.0.1/node_modules/@actions/core/lib/platform.js
-var platform = os2.platform();
-var arch = os2.arch();
+var platform = os3.platform();
+var arch = os3.arch();
 
 // node_modules/.pnpm/@actions+core@3.0.1/node_modules/@actions/core/lib/core.js
 var ExitCode;
@@ -20602,6 +20630,14 @@ function getBooleanInput(name, options) {
   throw new TypeError(`Input does not meet YAML 1.2 "Core Schema" specification: ${name}
 Support boolean input list: \`true | True | TRUE | false | False | FALSE\``);
 }
+function setOutput(name, value) {
+  const filePath = process.env["GITHUB_OUTPUT"] || "";
+  if (filePath) {
+    return issueFileCommand("OUTPUT", prepareKeyValueMessage(name, value));
+  }
+  process.stdout.write(os4.EOL);
+  issueCommand("set-output", { name }, toCommandValue(value));
+}
 function setFailed(message) {
   process.exitCode = ExitCode.Failure;
   error(message);
@@ -20609,13 +20645,16 @@ function setFailed(message) {
 function error(message, properties = {}) {
   issueCommand("error", toCommandProperties(properties), message instanceof Error ? message.toString() : message);
 }
+function warning(message, properties = {}) {
+  issueCommand("warning", toCommandProperties(properties), message instanceof Error ? message.toString() : message);
+}
 function info(message) {
-  process.stdout.write(message + os3.EOL);
+  process.stdout.write(message + os4.EOL);
 }
 
 // node_modules/.pnpm/@actions+github@9.1.1/node_modules/@actions/github/lib/context.js
-import { readFileSync, existsSync } from "fs";
-import { EOL as EOL4 } from "os";
+import { readFileSync, existsSync as existsSync2 } from "fs";
+import { EOL as EOL5 } from "os";
 var Context = class {
   /**
    * Hydrate the context from the environment
@@ -20624,11 +20663,11 @@ var Context = class {
     var _a, _b, _c;
     this.payload = {};
     if (process.env.GITHUB_EVENT_PATH) {
-      if (existsSync(process.env.GITHUB_EVENT_PATH)) {
+      if (existsSync2(process.env.GITHUB_EVENT_PATH)) {
         this.payload = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, { encoding: "utf8" }));
       } else {
         const path = process.env.GITHUB_EVENT_PATH;
-        process.stdout.write(`GITHUB_EVENT_PATH ${path} does not exist${EOL4}`);
+        process.stdout.write(`GITHUB_EVENT_PATH ${path} does not exist${EOL5}`);
       }
     }
     this.eventName = process.env.GITHUB_EVENT_NAME;
@@ -24778,11 +24817,9 @@ function getOctokit(token, options, ...additionalPlugins) {
 }
 
 // src/index.ts
-import { createWriteStream } from "node:fs";
 import { mkdir as mkdir2, readFile, writeFile as writeFile2 } from "node:fs/promises";
 import { basename as basename2, join } from "node:path";
 import { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
 
 // node_modules/.pnpm/uint8-util@2.3.2/node_modules/uint8-util/dist/src/node.js
 import { createHash, randomBytes as rand } from "node:crypto";
@@ -25236,17 +25273,17 @@ if (typeof ReadableStream !== "undefined") {
 
 // node_modules/.pnpm/create-torrent@6.1.3/node_modules/create-torrent/get-files.js
 import corePath from "path";
-import fs2 from "fs";
+import fs3 from "fs";
 var import_once = __toESM(require_once(), 1);
 var import_run_parallel = __toESM(require_run_parallel(), 1);
 function notHidden(file) {
   return file[0] !== ".";
 }
 function traversePath(path, fn2, cb) {
-  fs2.stat(path, (err, stats) => {
+  fs3.stat(path, (err, stats) => {
     if (err) return cb(err);
     if (stats.isDirectory()) {
-      fs2.readdir(path, (err2, entries) => {
+      fs3.readdir(path, (err2, entries) => {
         if (err2) return cb(err2);
         (0, import_run_parallel.default)(entries.filter(notHidden).filter(isNotJunk).map((entry) => (cb2) => {
           traversePath(corePath.join(path, entry), fn2, cb2);
@@ -25258,7 +25295,7 @@ function traversePath(path, fn2, cb) {
   });
 }
 function getFilePathStream(path) {
-  return () => fs2.createReadStream(path);
+  return () => fs3.createReadStream(path);
 }
 function getFiles(path, keepRoot, cb) {
   traversePath(path, getFileInfo, (err, files) => {
@@ -25279,7 +25316,7 @@ function getFiles(path, keepRoot, cb) {
 }
 function getFileInfo(path, cb) {
   cb = (0, import_once.default)(cb);
-  fs2.stat(path, (err, stat2) => {
+  fs3.stat(path, (err, stat2) => {
     if (err) return cb(err);
     const info2 = {
       length: stat2.size,
@@ -25427,7 +25464,7 @@ function _parseInput(input, opts, cb) {
   }
 }
 var MAX_OUTSTANDING_HASHES = 5;
-async function getPieceList(files, pieceLength, estimatedTorrentLength, opts, cb) {
+async function getPieceList(files, pieceLength2, estimatedTorrentLength, opts, cb) {
   const pieces = [];
   let length = 0;
   let hashedLength = 0;
@@ -25436,7 +25473,7 @@ async function getPieceList(files, pieceLength, estimatedTorrentLength, opts, cb
   let remainingHashes = 0;
   let pieceNum = 0;
   let ended = false;
-  const iterator2 = (0, import_block_iterator.default)((0, import_join_async_iterator.default)(streams), pieceLength, { zeroPadding: false });
+  const iterator2 = (0, import_block_iterator.default)((0, import_join_async_iterator.default)(streams), pieceLength2, { zeroPadding: false });
   try {
     for await (const chunk of iterator2) {
       await new Promise((resolve) => {
@@ -25498,11 +25535,11 @@ function onFiles(files, opts, cb) {
   if (opts.sslCert !== void 0) torrent.info["ssl-cert"] = opts.sslCert;
   if (opts.urlList !== void 0) torrent["url-list"] = opts.urlList;
   const estimatedTorrentLength = files.reduce(sumLength, 0);
-  const pieceLength = opts.pieceLength || Math.min((0, import_piece_length.default)(estimatedTorrentLength), opts.maxPieceLength);
-  torrent.info["piece length"] = pieceLength;
+  const pieceLength2 = opts.pieceLength || Math.min((0, import_piece_length.default)(estimatedTorrentLength), opts.maxPieceLength);
+  torrent.info["piece length"] = pieceLength2;
   getPieceList(
     files,
-    pieceLength,
+    pieceLength2,
     estimatedTorrentLength,
     opts,
     (err, pieces, torrentLength) => {
@@ -26329,7 +26366,7 @@ var Oi = (r7) => {
   return !t;
 };
 var we;
-var os4;
+var os5;
 var X = (r7, t) => typeof r7 == "string" ? t === r7 : t !== "" && r7.testUnchecked(t);
 var hs = (r7, t, e, s, i) => X(r7, t) ? e : s !== void 0 && X(r7, s) ? i : -1;
 var ve = (r7) => r7 === "." || r7 === "..";
@@ -26809,8 +26846,8 @@ var D = class {
     if (t === "/" && e) return true;
     let s = this.options, i = this.#g(t);
     if (!i) {
-      if (!e && !this.#a && (this.#t || this.#n) && os4 !== t) {
-        os4 = t;
+      if (!e && !this.#a && (this.#t || this.#n) && os5 !== t) {
+        os5 = t;
         let l = this.#b(t);
         if (l === "no") return s.flipNegate ? false : this.negate;
         if (l === "yes") return s.flipNegate ? true : !this.negate;
@@ -26837,9 +26874,9 @@ var wt = Fi("lru-cache");
 var _i = typeof performance == "object" && performance && typeof performance.now == "function" ? performance : Date;
 var ke = () => M.hasSubscribers || wt.hasSubscribers;
 var us = /* @__PURE__ */ new Set();
-var fs3 = typeof process == "object" && process ? process : {};
+var fs4 = typeof process == "object" && process ? process : {};
 var Di = (r7, t, e, s) => {
-  typeof fs3.emitWarning == "function" ? fs3.emitWarning(r7, t, e, s) : console.error(`[${e}] ${t}: ${r7}`);
+  typeof fs4.emitWarning == "function" ? fs4.emitWarning(r7, t, e, s) : console.error(`[${e}] ${t}: ${r7}`);
 };
 var Ni = (r7) => !us.has(r7);
 var V = (r7) => !!r7 && r7 === Math.floor(r7) && r7 > 0 && isFinite(r7);
@@ -29108,36 +29145,36 @@ Ns.glob = Ns;
 // src/torrent.ts
 import { basename } from "node:path";
 var TAG_REF_PREFIX = "refs/tags/";
-var TRACKERS = [
-  "udp://tracker.opentrackr.org:1337/announce",
-  "udp://open.tracker.cl:1337/announce",
-  "udp://open.demonii.com:1337/announce",
+var DEFAULT_TRACKERS = [
+  "http://tracker.opentrackr.org:1337/announce",
   "udp://open.stealth.si:80/announce",
   "udp://tracker.torrent.eu.org:451/announce",
-  "udp://tracker-udp.gbitt.info:80/announce",
-  "udp://explodie.org:6969/announce",
+  "udp://open.demonii.com:1337/announce",
+  "udp://open.tracker.cl:1337/announce",
   "udp://exodus.desync.com:6969/announce",
-  "https://tracker.tamersunion.org:443/announce",
-  "http://tracker1.bt.moack.co.kr:80/announce",
-  "udp://tracker.tiny-vps.com:6969/announce",
+  "udp://tracker.qu.ax:6969/announce",
+  "udp://tracker-udp.gbitt.info:80/announce",
   "udp://tracker.bittor.pw:1337/announce",
-  "udp://opentracker.io:6969/announce",
-  "udp://new-line.net:6969/announce",
-  "udp://bt2.archive.org:6969/announce",
-  "udp://bt1.archive.org:6969/announce",
+  "udp://tracker.startwork.cv:1337/announce",
+  "udp://tracker.corpscorp.online:80/announce",
   "http://tracker2.dler.org:80/announce",
-  "udp://wepzone.net:6969/announce",
-  "udp://ttk2.nbaonlineservice.com:6969/announce",
-  "udp://tracker1.myporn.club:9337/announce"
+  "http://tracker.dler.com:6969/announce",
+  "udp://tracker.dler.org:6969/announce",
+  "udp://tracker.tryhackx.org:6969/announce",
+  "udp://tracker.theoks.net:6969/announce",
+  "udp://tracker.ducks.party:1984/announce",
+  "udp://tracker.nyaa.vc:6969/announce",
+  "udp://explodie.org:6969/announce",
+  "udp://tracker.t-rb.org:6969/announce"
 ];
 function tagFromRef(ref) {
   if (!ref.startsWith(TAG_REF_PREFIX)) {
-    throw new Error(`Expected a tag ref, got "${ref}". Run this action on a tag push.`);
+    throw new Error(`Expected a tag ref, got "${ref}". Run this action on a tag push or a release event.`);
   }
   return ref.slice(TAG_REF_PREFIX.length);
 }
 function releaseDownloadUrl({ serverUrl, owner, repo, tag }, file) {
-  return `${serverUrl}/${owner}/${repo}/releases/download/${tag}/${basename(file)}`;
+  return `${serverUrl}/${owner}/${repo}/releases/download/${tag}/${encodeURIComponent(basename(file))}`;
 }
 function matchFiles(patterns, cwd) {
   const files = /* @__PURE__ */ new Set();
@@ -29150,6 +29187,21 @@ function matchFiles(patterns, cwd) {
   }
   return [...files];
 }
+function assertUniqueNames(files) {
+  const seen = /* @__PURE__ */ new Map();
+  for (const file of files) {
+    const name = basename(file);
+    const previous = seen.get(name);
+    if (previous !== void 0) {
+      throw new Error(`Two files share the release asset name "${name}": ${previous} and ${file}`);
+    }
+    seen.set(name, file);
+  }
+}
+function mayBeRenamedOnUpload(file) {
+  const name = basename(file);
+  return !/^[\w.-]+$/.test(name) || name.startsWith(".") || name.endsWith(".");
+}
 function partitionAssets(assets) {
   const names = new Set(assets.map((asset) => asset.name));
   const pending = [];
@@ -29160,55 +29212,33 @@ function partitionAssets(assets) {
   }
   return { pending, skipped };
 }
-async function buildTorrent(filePaths, webSeeds) {
-  const options = {
-    urlList: webSeeds,
-    announceList: [TRACKERS]
-  };
+function pieceLength(bytes) {
+  return Math.max(16384, 1 << (Math.log2(bytes < 1024 ? 1 : bytes / 1024) + 0.5 | 0));
+}
+function torrentOptions({ trackers: trackers2, webSeeds, name }) {
+  return { urlList: webSeeds.length > 0 ? webSeeds : void 0, announceList: [trackers2], name };
+}
+async function create(input, options) {
   return new Promise((resolve, reject) => {
-    create_torrent_default(filePaths, options, (err, result) => err ? reject(err) : resolve(result));
+    create_torrent_default(input, options, (err, result) => err ? reject(err) : resolve(result));
   });
+}
+async function buildTorrent(filePaths, options) {
+  return create(filePaths, torrentOptions(options));
+}
+async function buildTorrentFromStream(stream, size, options) {
+  return create(stream, { ...torrentOptions(options), pieceLength: pieceLength(size) });
 }
 
 // src/index.ts
 var OUTPUT_DIR = "torrents";
-async function downloadAsset(octokit, assetId, outputPath) {
-  const { owner, repo } = context2.repo;
-  const asset = await octokit.rest.repos.getReleaseAsset({
-    owner,
-    repo,
-    asset_id: assetId,
-    headers: { accept: "application/octet-stream" },
-    request: { parseSuccessResponseBody: false }
-  });
-  const body = asset.data;
-  if (!(body instanceof ReadableStream)) {
-    throw new TypeError(`Expected a stream for release asset ${assetId}, got ${typeof body}.`);
-  }
-  await pipeline(Readable.fromWeb(body), createWriteStream(outputPath));
-  info(`Downloaded ${outputPath}`);
+function trackers() {
+  const listed = getMultilineInput("trackers");
+  return listed.length > 0 ? listed : DEFAULT_TRACKERS;
 }
-async function uploadAsset(octokit, releaseId, filePath) {
-  const { owner, repo } = context2.repo;
-  const content = await readFile(filePath);
-  await octokit.rest.repos.uploadReleaseAsset({
-    owner,
-    repo,
-    release_id: releaseId,
-    name: basename2(filePath),
-    // The endpoint types `data` as string; Octokit sends a Buffer body unchanged, which keeps binary content intact.
-    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-    data: content,
-    headers: {
-      "content-type": "application/octet-stream",
-      "content-length": content.length
-    }
-  });
-  info(`Uploaded ${basename2(filePath)} to release assets.`);
-}
-async function writeTorrent(filePaths, outputFileName, webSeeds) {
-  const torrentPath = join(OUTPUT_DIR, outputFileName);
-  await writeFile2(torrentPath, await buildTorrent(filePaths, webSeeds));
+async function saveTorrent(torrent, fileName) {
+  const torrentPath = join(OUTPUT_DIR, fileName);
+  await writeFile2(torrentPath, torrent);
   info(`Torrent created: ${torrentPath}`);
   return torrentPath;
 }
@@ -29220,39 +29250,97 @@ async function processLocalFiles() {
     throw new Error("Input 'files' is required when 'local' is true.");
   }
   const files = matchFiles(patterns);
+  assertUniqueNames(files);
+  for (const file of files.filter(mayBeRenamedOnUpload)) {
+    warning(`GitHub may rename the asset "${basename2(file)}" on upload, which breaks its web seed.`);
+  }
   const webSeed = (file) => releaseDownloadUrl(release, file);
   if (getBooleanInput("onefile")) {
-    await writeTorrent(files, `${repo}-${release.tag}.torrent`, files.map(webSeed));
-    return;
+    const name = `${repo}-${release.tag}`;
+    const webSeeds = files.length === 1 ? files.map(webSeed) : [];
+    if (webSeeds.length === 0) {
+      warning("A torrent of several files cannot be web-seeded from release assets; it has no web seeds.");
+    }
+    const torrent = await buildTorrent(files, { trackers: trackers(), webSeeds, name });
+    return [await saveTorrent(torrent, `${name}.torrent`)];
   }
+  const torrentForFile = async (file) => {
+    const torrent = await buildTorrent([file], { trackers: trackers(), webSeeds: [webSeed(file)] });
+    return saveTorrent(torrent, `${basename2(file)}.torrent`);
+  };
+  const written = [];
   for (const file of files) {
-    await writeTorrent([file], `${basename2(file)}.torrent`, [webSeed(file)]);
+    written.push(await torrentForFile(file));
   }
+  return written;
+}
+async function findRelease(octokit) {
+  const { owner, repo } = context2.repo;
+  const eventRelease = context2.payload.release;
+  if (typeof eventRelease === "object" && eventRelease !== null && "id" in eventRelease) {
+    const { id } = eventRelease;
+    if (typeof id === "number") {
+      return (await octokit.rest.repos.getRelease({ owner, repo, release_id: id })).data;
+    }
+  }
+  const tag = tagFromRef(context2.ref);
+  return (await octokit.rest.repos.getReleaseByTag({ owner, repo, tag })).data;
+}
+async function downloadStream(octokit, asset) {
+  const { owner, repo } = context2.repo;
+  const response = await octokit.rest.repos.getReleaseAsset({
+    owner,
+    repo,
+    asset_id: asset.id,
+    headers: { accept: "application/octet-stream" },
+    request: { parseSuccessResponseBody: false }
+  });
+  const body = response.data;
+  if (!(body instanceof ReadableStream)) {
+    throw new TypeError(`Expected a stream for release asset ${asset.name}, got ${typeof body}.`);
+  }
+  return Readable.fromWeb(body);
+}
+async function uploadAsset(octokit, release, filePath) {
+  const content = await readFile(filePath);
+  await octokit.request({
+    method: "POST",
+    url: release.upload_url,
+    name: basename2(filePath),
+    data: content,
+    headers: {
+      "content-type": "application/octet-stream",
+      "content-length": content.length
+    }
+  });
+  info(`Uploaded ${basename2(filePath)} to release assets.`);
+}
+async function processReleaseAsset(octokit, release, asset) {
+  const stream = await downloadStream(octokit, asset);
+  const torrent = await buildTorrentFromStream(stream, asset.size, {
+    trackers: trackers(),
+    webSeeds: [asset.browser_download_url],
+    name: asset.name
+  });
+  const torrentPath = await saveTorrent(torrent, `${asset.name}.torrent`);
+  await uploadAsset(octokit, release, torrentPath);
+  return torrentPath;
 }
 async function processReleaseAssets(octokit) {
-  const { owner, repo } = context2.repo;
-  const tag = tagFromRef(context2.ref);
-  const release = await octokit.rest.repos.getReleaseByTag({ owner, repo, tag });
-  const { pending, skipped } = partitionAssets(release.data.assets);
+  const release = await findRelease(octokit);
+  const { pending, skipped } = partitionAssets(release.assets);
   for (const asset of skipped) info(`Skipping ${asset.name}: torrent asset or already has one.`);
+  const written = [];
   for (const asset of pending) {
-    await processReleaseAsset(octokit, release.data.id, asset);
+    written.push(await processReleaseAsset(octokit, release, asset));
   }
-}
-async function processReleaseAsset(octokit, releaseId, asset) {
-  const filePath = join(OUTPUT_DIR, asset.name);
-  await downloadAsset(octokit, asset.id, filePath);
-  const torrentPath = await writeTorrent([filePath], `${asset.name}.torrent`, [asset.browser_download_url]);
-  await uploadAsset(octokit, releaseId, torrentPath);
+  return written;
 }
 async function run() {
   try {
     await mkdir2(OUTPUT_DIR, { recursive: true });
-    if (getBooleanInput("local")) {
-      await processLocalFiles();
-    } else {
-      await processReleaseAssets(getOctokit(getInput("token", { required: true })));
-    }
+    const written = getBooleanInput("local") ? await processLocalFiles() : await processReleaseAssets(getOctokit(getInput("token", { required: true })));
+    setOutput("torrents", written.join("\n"));
     info("All files processed.");
   } catch (error2) {
     setFailed(error2 instanceof Error ? error2 : String(error2));

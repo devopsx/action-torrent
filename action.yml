@@ -8,13 +8,19 @@ inputs:
     description: "List of files to create torrents for. One per line. Globs allowed. Required when local is true."
     required: false
   onefile:
-    description: "Create a single torrent containing all files. If false, every locally matched file gets a corresponding .torrent."
+    description: "Create a single torrent containing all files. If false, every locally matched file gets a corresponding .torrent. A torrent of several files gets no web seeds."
     required: false
     default: "false"
   local:
-    description: "By default, files are searched locally. If set to false, then all other inputs are ignored, assets are downloaded from the corresponding release, a .torrent is generated for each and added to release assets."
+    description: "By default, files are searched locally. If set to false, files and onefile are ignored, assets are downloaded from the corresponding release, a .torrent is generated for each and added to release assets."
     required: false
     default: "true"
+  trackers:
+    description: "Tracker announce URLs, one per line. Defaults to a built-in list of public trackers."
+    required: false
+outputs:
+  torrents:
+    description: "Paths of the torrent files written, one per line."
 runs:
   using: "node24"
   main: "dist/index.js"
